@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: online-ai-spreadsheet-analyst
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: APP_TOKEN
+        generateValue: true
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
