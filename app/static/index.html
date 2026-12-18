@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Spreadsheet Analyst</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e1b;color:#eef2ff;font-family:Arial,sans-serif}
+main{max-width:950px;margin:45px auto;padding:20px}
+h1{font-size:32px}
+p{color:#aab6d3}
+.card{background:#141d30;border:1px solid #293650;border-radius:15px;padding:22px;margin:18px 0}
+input,textarea,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #35445e;background:#0c1424;color:white}
+textarea{min-height:90px}
+button{background:#6558ed;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#796eff}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:#202c43;padding:15px;border-radius:10px;flex:1;min-width:120px}
+#result{white-space:pre-wrap;line-height:1.7}
+#status{color:#a5b4fc}
+</style>
+</head>
+<body>
+<main>
+<h1>✦ AI Spreadsheet Analyst</h1>
+<p>Upload your spreadsheet. Ask questions. Discover insights.</p>
+
+<div class="card">
+<h3>Connection settings</h3>
+<input id="token" type="password" placeholder="Your APP_TOKEN">
+</div>
+
+<div class="card">
+<h3>Upload spreadsheet</h3>
+<input id="file" type="file" accept=".xlsx,.xlsm,.csv">
+<textarea id="question" placeholder="Ask something... e.g. Find the highest sales month and explain trends."></textarea>
+<button onclick="analyze()">Analyze spreadsheet →</button>
+<p id="status"></p>
+</div>
+
+<div class="card">
+<h3>Spreadsheet statistics</h3>
+<div class="stats" id="stats"></div>
+</div>
+
+<div class="card">
+<h3>AI analysis</h3>
+<div id="result">Your analysis will appear here.</div>
+</div>
+</main>
+
+<script>
+async function analyze(){
+ const file=document.getElementById("file").files[0];
+ const token=document.getElementById("token").value.trim();
+ const question=document.getElementById("question").value.trim();
+
+ if(!file){alert("Please select a spreadsheet.");return;}
+ if(!token){alert("Enter your APP_TOKEN.");return;}
+
+ const status=document.getElementById("status");
+ const result=document.getElementById("result");
+ status.textContent="Analyzing spreadsheet...";
+ result.textContent="Please wait...";
+
+ const data=new FormData();
+ data.append("file",file);
+ data.append("question",question || "Analyze this spreadsheet.");
+
+ try{
+  const response=await fetch("/api/analyze",{
+   method:"POST",
+   headers:{"X-App-Token":token},
+   body:data
+  });
+  const output=await response.json();
+  if(!response.ok)throw new Error(output.detail || "Analysis failed");
+
+  document.getElementById("stats").innerHTML=
+   `<div class="stat"><b>${output.statistics.rows}</b><br>Rows</div>
+    <div class="stat"><b>${output.statistics.columns}</b><br>Columns</div>`;
+
+  result.textContent=output.analysis;
+  status.textContent="Analysis completed successfully.";
+ }catch(error){
+  status.textContent="Error";
+  result.textContent=error.message;
+ }
+}
+</script>
+</body>
+</html>
