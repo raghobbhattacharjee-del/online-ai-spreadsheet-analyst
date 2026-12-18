@@ -127,3 +127,8 @@ Be accurate. Do not invent information.
         },
         "analysis": result
     }
+from fastapi.responses import FileResponse
+
+@app.get("/")
+def dashboard():
+    return FileResponse("app/static/index.html")
