@@ -1,93 +1,371 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Spreadsheet Analyst</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090e1b;color:#eef2ff;font-family:Arial,sans-serif}
-main{max-width:950px;margin:45px auto;padding:20px}
-h1{font-size:32px}
-p{color:#aab6d3}
-.card{background:#141d30;border:1px solid #293650;border-radius:15px;padding:22px;margin:18px 0}
-input,textarea,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #35445e;background:#0c1424;color:white}
-textarea{min-height:90px}
-button{background:#6558ed;border:0;font-weight:bold;cursor:pointer}
-button:hover{background:#796eff}
-.stats{display:flex;gap:12px;flex-wrap:wrap}
-.stat{background:#202c43;padding:15px;border-radius:10px;flex:1;min-width:120px}
-#result{white-space:pre-wrap;line-height:1.7}
-#status{color:#a5b4fc}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#090e1b;
+ color:#eef2ff;
+}
+
+header{
+ padding:25px;
+ text-align:center;
+ background:#111a2d;
+ border-bottom:1px solid #283650;
+}
+
+header h1{
+ margin:0;
+ font-size:30px;
+}
+
+header p{color:#aab6d3}
+
+main{
+ max-width:1000px;
+ margin:35px auto;
+ padding:18px;
+}
+
+.card{
+ background:#141e32;
+ border:1px solid #2a3852;
+ border-radius:15px;
+ padding:23px;
+ margin-bottom:20px;
+}
+
+h2{font-size:19px;margin-top:0}
+
+input,textarea{
+ width:100%;
+ padding:14px;
+ margin:10px 0;
+ border-radius:9px;
+ border:1px solid #34445f;
+ background:#0b1425;
+ color:white;
+ font-size:14px;
+}
+
+textarea{
+ min-height:100px;
+ resize:vertical;
+}
+
+button{
+ width:100%;
+ padding:15px;
+ margin-top:12px;
+ border:0;
+ border-radius:9px;
+ background:#6658ed;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:hover{background:#7b70ff}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:12px;
+}
+
+.stat{
+ background:#202d45;
+ padding:18px;
+ border-radius:10px;
+}
+
+.stat strong{
+ display:block;
+ font-size:25px;
+ color:#a99eff;
+ margin-bottom:5px;
+}
+
+#status{
+ color:#a99eff;
+ margin-top:15px;
+}
+
+#result{
+ white-space:pre-wrap;
+ line-height:1.8;
+ overflow-wrap:anywhere;
+}
+
+.hidden{display:none}
+
+footer{
+ text-align:center;
+ color:#75829d;
+ padding:25px;
+}
+
+.spinner{
+ display:inline-block;
+ width:15px;
+ height:15px;
+ border:2px solid #aaa;
+ border-top-color:white;
+ border-radius:50%;
+ animation:spin .7s linear infinite;
+ vertical-align:middle;
+ margin-right:8px;
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:600px){
+ header h1{font-size:23px}
+ main{margin:15px auto}
+ .card{padding:17px}
+}
 </style>
 </head>
+
 <body>
+
+<header>
+ <h1>✦ AI Spreadsheet Analyst</h1>
+ <p>Intelligent spreadsheet analysis powered by OpenAI</p>
+</header>
+
 <main>
-<h1>✦ AI Spreadsheet Analyst</h1>
-<p>Upload your spreadsheet. Ask questions. Discover insights.</p>
 
 <div class="card">
-<h3>Connection settings</h3>
-<input id="token" type="password" placeholder="Your APP_TOKEN">
+ <h2>🔐 Connection Settings</h2>
+ <input
+  type="password"
+  id="token"
+  placeholder="Enter your APP_TOKEN"
+  autocomplete="off"
+ >
+ <p style="color:#8e9bb6;font-size:12px">
+  Your token is used to authenticate requests.
+ </p>
 </div>
 
 <div class="card">
-<h3>Upload spreadsheet</h3>
-<input id="file" type="file" accept=".xlsx,.xlsm,.csv">
-<textarea id="question" placeholder="Ask something... e.g. Find the highest sales month and explain trends."></textarea>
-<button onclick="analyze()">Analyze spreadsheet →</button>
-<p id="status"></p>
+ <h2>📊 Upload Spreadsheet</h2>
+
+ <input
+  type="file"
+  id="file"
+  accept=".xlsx,.xlsm,.csv"
+ >
+
+ <textarea
+  id="question"
+  placeholder="Ask a question about your data...
+
+Example:
+1. Calculate total revenue.
+2. Find the highest profit month.
+3. Identify unusual expenses.
+4. Give business recommendations."
+ ></textarea>
+
+ <button id="analyzeBtn" onclick="analyze()">
+  Analyze Spreadsheet →
+ </button>
+
+ <div id="status" role="status" aria-live="polite"></div>
 </div>
 
 <div class="card">
-<h3>Spreadsheet statistics</h3>
-<div class="stats" id="stats"></div>
+ <h2>📈 Spreadsheet Statistics</h2>
+ <div class="stats">
+  <div class="stat">
+   <strong id="rows">—</strong>
+   Rows
+  </div>
+  <div class="stat">
+   <strong id="columns">—</strong>
+   Columns
+  </div>
+  <div class="stat">
+   <strong id="filename">—</strong>
+   File
+  </div>
+ </div>
 </div>
 
 <div class="card">
-<h3>AI analysis</h3>
-<div id="result">Your analysis will appear here.</div>
+ <h2>🤖 AI Analysis</h2>
+ <div id="result">
+  Upload a spreadsheet and click Analyze to see your report.
+ </div>
 </div>
+
 </main>
 
-<script>
-async function analyze(){
- const file=document.getElementById("file").files[0];
- const token=document.getElementById("token").value.trim();
- const question=document.getElementById("question").value.trim();
+<footer>
+ AI Spreadsheet Analyst | Excel 2021 Compatible
+</footer>
 
- if(!file){alert("Please select a spreadsheet.");return;}
- if(!token){alert("Enter your APP_TOKEN.");return;}
+<script>
+"use strict";
+
+const API_ENDPOINT="/api/analyze";
+
+function showError(message){
+ document.getElementById("status").textContent="❌ Analysis failed";
+ document.getElementById("result").textContent=message;
+}
+
+function explainError(status,detail){
+
+ if(status===401){
+  return "Authentication failed. Check your APP_TOKEN in Render Environment.";
+ }
+
+ if(status===413){
+  return "File is too large. The maximum upload size is 15 MB.";
+ }
+
+ if(status===415 || status===400){
+  return "Invalid spreadsheet: "+detail;
+ }
+
+ if(status===429){
+  return "OpenAI rate limit or quota reached. Check your API usage and billing.";
+ }
+
+ if(status===502){
+  return "AI service request failed: "+detail;
+ }
+
+ if(status===503){
+  return "OpenAI API key is missing on the server. Check OPENAI_API_KEY in Render.";
+ }
+
+ if(status>=500){
+  return "Server error ("+status+"): "+detail;
+ }
+
+ return "Request failed ("+status+"): "+detail;
+}
+
+async function analyze(){
+
+ const fileInput=document.getElementById("file");
+ const tokenInput=document.getElementById("token");
+ const questionInput=document.getElementById("question");
+ const button=document.getElementById("analyzeBtn");
+
+ const file=fileInput.files[0];
+ const token=tokenInput.value.trim();
+ const question=questionInput.value.trim();
+
+ if(!file){
+  alert("Please select an Excel or CSV file.");
+  return;
+ }
+
+ if(!token){
+  alert("Please enter your APP_TOKEN.");
+  return;
+ }
+
+ const allowed=[".xlsx",".xlsm",".csv"];
+ const extension=file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+
+ if(!allowed.includes(extension)){
+  alert("Only XLSX, XLSM and CSV files are supported.");
+  return;
+ }
+
+ if(file.size>15*1024*1024){
+  alert("Maximum file size is 15 MB.");
+  return;
+ }
 
  const status=document.getElementById("status");
  const result=document.getElementById("result");
- status.textContent="Analyzing spreadsheet...";
- result.textContent="Please wait...";
 
- const data=new FormData();
- data.append("file",file);
- data.append("question",question || "Analyze this spreadsheet.");
+ button.disabled=true;
+ button.innerHTML='<span class="spinner"></span>Analyzing...';
+ status.textContent="Uploading and analyzing your spreadsheet...";
+ result.textContent="Please wait while the AI analyzes your data.";
+
+ const formData=new FormData();
+ formData.append("file",file);
+ formData.append("question",question || "Provide a complete financial and statistical analysis.");
 
  try{
-  const response=await fetch("/api/analyze",{
+
+  const response=await fetch(API_ENDPOINT,{
    method:"POST",
-   headers:{"X-App-Token":token},
-   body:data
+   headers:{
+    "X-App-Token":token
+   },
+   body:formData
   });
-  const output=await response.json();
-  if(!response.ok)throw new Error(output.detail || "Analysis failed");
 
-  document.getElementById("stats").innerHTML=
-   `<div class="stat"><b>${output.statistics.rows}</b><br>Rows</div>
-    <div class="stat"><b>${output.statistics.columns}</b><br>Columns</div>`;
+  const raw=await response.text();
 
-  result.textContent=output.analysis;
-  status.textContent="Analysis completed successfully.";
+  let data;
+  try{
+   data=JSON.parse(raw);
+  }catch{
+   data={detail:raw || "Empty response from server"};
+  }
+
+  if(!response.ok){
+   throw new Error(
+    explainError(response.status,data.detail || "Unknown error")
+   );
+  }
+
+  if(!data.statistics || !data.analysis){
+   throw new Error("The server returned an incomplete response.");
+  }
+
+  document.getElementById("rows").textContent=
+   Number(data.statistics.rows).toLocaleString();
+
+  document.getElementById("columns").textContent=
+   Number(data.statistics.columns).toLocaleString();
+
+  document.getElementById("filename").textContent=file.name;
+
+  result.textContent=data.analysis;
+  status.textContent="✅ Analysis completed successfully!";
+
  }catch(error){
-  status.textContent="Error";
-  result.textContent=error.message;
+
+  console.error("Spreadsheet analysis error:",error);
+
+  if(error instanceof TypeError){
+   showError("Could not connect to the server. Check your internet connection and Render deployment.");
+  }else{
+   showError(error.message);
+  }
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="Analyze Spreadsheet →";
+
  }
 }
+
 </script>
+
 </body>
 </html>
